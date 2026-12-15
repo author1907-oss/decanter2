@@ -20,9 +20,12 @@ final class IconTests: XCTestCase {
     }
 
     func testReadsPNGIconsAndPaletteIconsFrom32BitPrograms() throws {
-        let png = try XCTUnwrap(ICNS.best(PEIcon.images(from: try fixture("png256.exe"))))
+        // Fetched first: a skip thrown inside XCTUnwrap's argument would be reported as a failure.
+        let pngFile = try fixture("png256.exe")
+        let paletteFile = try fixture("pal8.exe")
+        let png = try XCTUnwrap(ICNS.best(PEIcon.images(from: pngFile)))
         XCTAssertEqual(png.width, 256)
-        let palette = try XCTUnwrap(ICNS.best(PEIcon.images(from: try fixture("pal8.exe"))))
+        let palette = try XCTUnwrap(ICNS.best(PEIcon.images(from: paletteFile)))
         let bitmap = try XCTUnwrap(Bitmap(dib: palette.data))
         XCTAssertEqual(bitmap.pixels[3], 0, "mask makes the corner transparent")
         let top = (8 * 32 + 16) * 4, bottom = (24 * 32 + 16) * 4

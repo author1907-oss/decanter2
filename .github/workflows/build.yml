@@ -1,5 +1,5 @@
 name: build
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 jobs:
   mac:
     runs-on: macos-latest
@@ -10,3 +10,11 @@ jobs:
       - name: Unit tests
         if: success() || failure()
         run: swift test
+      - name: Package the app
+        run: |
+          codesign --force --deep --sign - build/Release/Decanter.app
+          ditto -c -k --keepParent build/Release/Decanter.app Decanter-app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Decanter-app
+          path: Decanter-app.zip

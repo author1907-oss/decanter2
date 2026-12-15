@@ -142,3 +142,14 @@ checked on Linux, but it has never been run.
   `FIXTURES` (built by `Tests/fixtures/build.sh`).
 - `SteamWrapper/build.sh` rebuilds the Steam wrapper from its C source and embeds it in the app.
 - `.github/workflows/build.yml` compiles on a Mac if this is pushed to GitHub.
+
+### Unreal Engine games with missing characters or videos (Drunken Goddess Reflux)
+
+Unreal Engine 5 games play menu backgrounds, cutscenes and sometimes characters as H.264 video. On a
+Mac, Wine can hand the game empty frames, which shows as pink, black or invisible parts of the picture.
+Fix Game has an **Apply Video Fix** button (and the Drunken Goddess Reflux preset applies it for you) that
+writes `Electra.Win.H264UseOldOutputPath=1` and `Electra.Win.H265UseOldOutputPath=1` into the game's
+`Engine.ini`, in the game folder and in the bottle's user profile, and makes the file read-only. This setting
+is the one reported by players; it is not confirmed on Decanter's engine. MacGameFix's own patch and
+Sikarugir's `winegstreamer.dll` byte patch target a Wine module that Decanter's pinned engine does not contain
+(it decodes video with `winedmo`), so they cannot be applied to it as they are.

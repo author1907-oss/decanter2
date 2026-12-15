@@ -42,6 +42,8 @@ struct FixGameSheet: View {
                     presetSection
                     guidedTest
                     Divider()
+                    unrealVideoSection
+                    Divider()
                     graphicsPicker
                     recipes
                     Divider()
@@ -119,13 +121,29 @@ struct FixGameSheet: View {
                     Label("DXVK isn't downloaded yet. Get it from Setup first.", systemImage: "exclamationmark.triangle")
                         .font(.callout)
                 }
-                Button("Apply This Preset") { options = preset.recipe.applied(to: options) }
-                    .disabled(current != nil)
+                Button("Apply This Preset") {
+                    options = preset.recipe.applied(to: options)
+                    if preset.unrealVideo { model.setUnrealVideoFix(true, for: program, in: bottle, folder: folder) }
+                }
+                .disabled(current != nil)
             }
             .padding(10)
             .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
             Divider()
         }
+    }
+
+    @ViewBuilder private var unrealVideoSection: some View {
+        Text("Missing picture in an Unreal Engine game").font(.headline)
+        Text("If a character, the menu background or the cutscenes are missing, pink or black, the game's videos may be coming through empty. This tells the game's video player to use its older output path by writing two lines into its Engine.ini (set to read-only so the game keeps them).")
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        HStack {
+            Button("Apply Video Fix") { model.setUnrealVideoFix(true, for: program, in: bottle, folder: folder) }
+            Button("Remove Video Fix") { model.setUnrealVideoFix(false, for: program, in: bottle, folder: folder) }
+        }
+        .disabled(current != nil)
     }
 
     @ViewBuilder private var soundSection: some View {

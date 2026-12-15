@@ -293,3 +293,37 @@ extension AppModel {
         }
     }
 }
+
+extension AppModel {
+    /// Writes the Unreal Engine video settings for a game, or takes them back out.
+    /// The game folder may be the game's root or any folder inside it, so parents are tried too.
+    func setUnrealVideoFix(_ on: Bool, for program: Program, in bottle: Bottle, folder: URL?) {
+        let prefix = paths.prefix(for: bottle)
+        var root = folder
+        var projects: [String] = []
+        var candidate = folder
+        for _ in 0..<5 {
+            let found = UnrealVideo.projectNames(inGameFolder: candidate)
+            if !found.isEmpty { root = candidate; projects = found; break }
+            candidate = candidate?.deletingLastPathComponent()
+        }
+        if projects.isEmpty, program.name.lowercased().contains("drunken goddess reflux") {
+            projects = ["PUKEY_GODDESS_SHOT_TRICK"]
+        }
+        guard !projects.isEmpty else {
+            notice = "Couldn't find an Unreal Engine game folder for \(program.name), so nothing was changed."
+            return
+        }
+        if on {
+            do {
+                let files = try UnrealVideo.apply(gameFolder: root, projects: projects, prefix: prefix)
+                notice = "Wrote the video fix to \(files.count) place\(files.count == 1 ? "" : "s"). Start the game again."
+            } catch {
+                notice = "Couldn't write the video fix: \(error.localizedDescription)"
+            }
+        } else {
+            let files = UnrealVideo.revert(gameFolder: root, projects: projects, prefix: prefix)
+            notice = files.isEmpty ? "No video fix was found to remove." : "Removed the video fix."
+        }
+    }
+}

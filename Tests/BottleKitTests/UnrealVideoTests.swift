@@ -64,3 +64,12 @@ final class UnrealVideoTests: XCTestCase {
         XCTAssertEqual(preset?.recipe.graphics, .dxmt)
     }
 }
+
+final class GameNameTests: XCTestCase {
+    func testDrunkenGoddessNames() {
+        XCTAssertTrue(GameFixes.isDrunkenGoddessReflux("Drunken Goddess Reflux"))
+        XCTAssertTrue(GameFixes.isDrunkenGoddessReflux("PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe"))
+        XCTAssertNotNil(GameFixes.preset(forGameNamed: "PUKEY_GODDESS_SHOT_TRICK"))
+        XCTAssertFalse(GameFixes.isDrunkenGoddessReflux("Deadpool"))
+    }
+}

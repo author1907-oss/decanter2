@@ -70,6 +70,13 @@ public enum GameFixes {
         return list
     }
 
+    /// The game goes by its Steam name, its Japanese release name and its file names.
+    public static func isDrunkenGoddessReflux(_ name: String) -> Bool {
+        let lower = name.lowercased().replacingOccurrences(of: "_", with: " ")
+        return lower.contains("drunken goddess reflux") || lower.contains("pukey goddess")
+            || lower.contains("goddess shot trick")
+    }
+
     /// A suggested set of changes for one named game, with the reasoning, so the user can judge it.
     public struct Preset: Hashable, Sendable {
         public let title: String
@@ -96,7 +103,7 @@ public enum GameFixes {
                     "In the game's video settings, turn VSync off or cap the frame rate.",
                 ])
         }
-        if lower.contains("drunken goddess reflux") {
+        if isDrunkenGoddessReflux(lower) {
             return Preset(
                 title: "Missing character, black or pink picture in Drunken Goddess Reflux",
                 why: "Reports from players on Steam and GitHub trace this to the game's videos, not its 3D drawing. The game is Unreal Engine 5 and plays its menu background, cutscenes and the character (Femme's animations are videos) as H.264. On a Mac those frames come back empty, so parts of the picture are missing. The fix players use is to switch the engine's video player to its older output path, which this preset writes into the game's Engine.ini. It also picks DXMT, the mode players report with that setting, and DirectX 11, the only mode the game is reported to support. This has not been confirmed on Decanter's engine; the steps say what to try if it still draws wrong.",
@@ -117,7 +124,7 @@ public enum GameFixes {
     /// Notes from published compatibility reports, matched by game name. Only things a source states.
     public static func note(forGameNamed name: String) -> String? {
         let lower = name.lowercased()
-        if lower.contains("drunken goddess reflux") {
+        if isDrunkenGoddessReflux(lower) {
             return "CodeWeavers rates this game “Limited Functionality” on CrossOver 26.3 (tested on macOS 27), and lists no tips. Players trace the missing picture to the game's H.264 videos, which the preset above addresses."
         }
         return nil

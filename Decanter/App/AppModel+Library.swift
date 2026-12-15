@@ -307,7 +307,7 @@ extension AppModel {
             if !found.isEmpty { root = candidate; projects = found; break }
             candidate = candidate?.deletingLastPathComponent()
         }
-        if projects.isEmpty, program.name.lowercased().contains("drunken goddess reflux") {
+        if projects.isEmpty, GameFixes.isDrunkenGoddessReflux(program.name) || GameFixes.isDrunkenGoddessReflux(program.file.lastPathComponent) {
             projects = ["PUKEY_GODDESS_SHOT_TRICK"]
         }
         guard !projects.isEmpty else {

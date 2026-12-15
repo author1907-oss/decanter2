@@ -4,7 +4,7 @@ import AppKit
 /// A tile's picture: box art if there is any, otherwise the program's icon on a coloured card.
 struct CoverArt: View {
     @Environment(AppModel.self) private var model
-    let item: LibraryItem
+    let item: LibraryEntry
 
     /// Scrolling redraws tiles constantly; don't reread pictures from disk each time.
     @MainActor private static let pictures = NSCache<NSURL, NSImage>()
@@ -59,7 +59,7 @@ struct CoverArt: View {
     }
 }
 
-extension LibraryItem {
+extension LibraryEntry {
     var isMacApp: Bool {
         if case .macApp = source { return true }
         return false
@@ -77,9 +77,9 @@ extension LibraryItem {
 /// The right-click actions shared by the Home screen and Game Mode.
 struct LibraryItemMenu: View {
     @Environment(AppModel.self) private var model
-    let item: LibraryItem
+    let item: LibraryEntry
     /// What's on screen now, so "Move Left" means what the user sees.
-    let visible: [LibraryItem]
+    let visible: [LibraryEntry]
     var canMove = true
 
     var body: some View {
@@ -121,7 +121,7 @@ struct HomeView: View {
     @State private var search = ""
     @State private var showHidden = false
 
-    private var shown: [LibraryItem] {
+    private var shown: [LibraryEntry] {
         model.items.filter { item in
             (showHidden || !item.isHidden) && (search.isEmpty || item.name.localizedCaseInsensitiveContains(search))
         }
@@ -189,7 +189,7 @@ struct HomeView: View {
         if !urls.isEmpty { model.addMacApps(urls) }
     }
 
-    private func section(_ title: String, _ items: [LibraryItem]) -> some View {
+    private func section(_ title: String, _ items: [LibraryEntry]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.title2.bold())
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140, maximum: 180), spacing: 16)], spacing: 18) {
@@ -203,8 +203,8 @@ struct HomeView: View {
 
 struct HomeTile: View {
     @Environment(AppModel.self) private var model
-    let item: LibraryItem
-    let visible: [LibraryItem]
+    let item: LibraryEntry
+    let visible: [LibraryEntry]
     @State private var hovering = false
 
     var body: some View {

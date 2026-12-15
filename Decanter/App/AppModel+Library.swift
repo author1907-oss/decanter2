@@ -16,7 +16,7 @@ extension AppModel {
         let bottles = bottles
         let data = library
         Task {
-            let found = await Task.detached { () -> ([LibraryItem], [String: Data]) in
+            let found = await Task.detached { () -> ([LibraryEntry], [String: Data]) in
                 let items = scanner.items(bottles: bottles, library: data)
                 var icons: [String: Data] = [:]
                 for item in items {
@@ -35,7 +35,7 @@ extension AppModel {
         }
     }
 
-    private func arranged(_ list: [LibraryItem]) -> [LibraryItem] {
+    private func arranged(_ list: [LibraryEntry]) -> [LibraryEntry] {
         library.sorted(list.map { item in
             var item = item
             item.isFavorite = library.favorites.contains(item.id)
@@ -69,18 +69,18 @@ extension AppModel {
         editLibrary { $0.move(id, to: target, all: all) }
     }
 
-    func shift(_ id: String, by offset: Int, visible: [LibraryItem]) {
+    func shift(_ id: String, by offset: Int, visible: [LibraryEntry]) {
         let all = items.map(\.id)
         editLibrary { $0.shift(id, by: offset, visible: visible.map(\.id), all: all) }
     }
 
-    func rename(_ item: LibraryItem, to name: String) {
+    func rename(_ item: LibraryEntry, to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         editLibrary { $0.names[item.id] = trimmed.isEmpty ? nil : trimmed }
         reloadLibrary()
     }
 
-    func chooseCover(for item: LibraryItem) {
+    func chooseCover(for item: LibraryEntry) {
         guard let picture = Panels.choosePicture() else { return }
         attempt {
             try libraryStore.setCover(picture, for: item.id, in: &library)
@@ -89,7 +89,7 @@ extension AppModel {
         reloadLibrary()
     }
 
-    func resetCover(for item: LibraryItem) {
+    func resetCover(for item: LibraryEntry) {
         attempt {
             libraryStore.clearCover(for: item.id, in: &library)
             try libraryStore.save(library)
@@ -121,13 +121,13 @@ extension AppModel {
         }
     }
 
-    func removeFromLauncher(_ item: LibraryItem) {
+    func removeFromLauncher(_ item: LibraryEntry) {
         guard case .macApp(let url) = item.source else { return }
         editLibrary { $0.remove(macApp: url) }
         items.removeAll { $0.id == item.id }
     }
 
-    func launch(_ item: LibraryItem) {
+    func launch(_ item: LibraryEntry) {
         switch item.source {
         case .windows(let id, let program):
             guard let bottle = bottles.first(where: { $0.id == id }) else { return }
@@ -163,13 +163,13 @@ extension AppModel {
     }
 
     /// Whether this kind of entry can have its own Mac shortcut.
-    func canMakeShortcut(_ item: LibraryItem) -> Bool {
+    func canMakeShortcut(_ item: LibraryEntry) -> Bool {
         if case .steam(_, nil) = item.source { return false }
         return true
     }
 
     /// Windows programs get a real Mac app in ~/Applications/Decanter; both kinds can go on the Desktop.
-    func makeShortcut(for item: LibraryItem, onDesktop: Bool) {
+    func makeShortcut(for item: LibraryEntry, onDesktop: Bool) {
         let builder = shortcuts
         let finished = onDesktop ? "Added \(item.name) to your Desktop."
                                  : "Added \(item.name) to Applications ▸ Decanter. Drag it from there to the Dock."
@@ -244,7 +244,7 @@ extension AppModel {
 
 extension AppModel {
     /// Opens the Fix Game window for a launcher entry that runs in a bottle.
-    func openFixGame(for item: LibraryItem) {
+    func openFixGame(for item: LibraryEntry) {
         guard let id = item.bottleID, let bottle = bottles.first(where: { $0.id == id }) else { return }
         attempt {
             switch item.source {

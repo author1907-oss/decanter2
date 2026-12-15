@@ -5,7 +5,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unit tests
-        run: swift test
       - name: Build the app
         run: xcodebuild -project Decanter.xcodeproj -target Decanter -configuration Release SYMROOT="$PWD/build" build
+      - name: Unit tests
+        if: success() || failure()
+        run: swift test

@@ -11,8 +11,8 @@ struct GameModeView: View {
     @State private var controller = ControllerInput()
     @FocusState private var focused: Bool
 
-    private var items: [LibraryItem] { state.tab.filter(model.items) }
-    private var current: LibraryItem? { items.indices.contains(state.index) ? items[state.index] : nil }
+    private var items: [LibraryEntry] { state.tab.filter(model.items) }
+    private var current: LibraryEntry? { items.indices.contains(state.index) ? items[state.index] : nil }
 
     var body: some View {
         ZStack {
@@ -169,7 +169,7 @@ struct GameModeView: View {
         withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .center) }
     }
 
-    private func tile(_ item: LibraryItem, index: Int, width: CGFloat) -> some View {
+    private func tile(_ item: LibraryEntry, index: Int, width: CGFloat) -> some View {
         let selected = index == state.index
         return CoverArt(item: item)
             .frame(width: width, height: width * 1.5)
@@ -223,7 +223,7 @@ struct GameModeView: View {
         }
     }
 
-    private func subtitle(_ item: LibraryItem) -> String {
+    private func subtitle(_ item: LibraryEntry) -> String {
         var parts = [item.kindText]
         if let id = item.bottleID, let bottle = model.bottles.first(where: { $0.id == id }) { parts.append(bottle.name) }
         if let date = item.lastPlayed {

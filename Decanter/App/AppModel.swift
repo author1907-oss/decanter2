@@ -23,7 +23,7 @@ enum ActiveSheet: Identifiable {
     case setup
     case catalog
     case details(Bottle)
-    case renameItem(LibraryItem)
+    case renameItem(LibraryEntry)
 
     var id: String {
         switch self {
@@ -77,7 +77,7 @@ final class AppModel {
     var selectedID: UUID? { didSet { if oldValue != selectedID { reloadPrograms() } } }
     var hasSteam = false
     var showingHome = true
-    var items: [LibraryItem] = []
+    var items: [LibraryEntry] = []
     var itemIcons: [String: Data] = [:]
     var library = LibraryData()
     var gameModeOpen = false

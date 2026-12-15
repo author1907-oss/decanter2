@@ -1,7 +1,7 @@
 import Foundation
 
 /// One thing in the launcher, wherever it comes from.
-public struct LibraryItem: Identifiable, Hashable, Sendable {
+public struct LibraryEntry: Identifiable, Hashable, Sendable {
     public enum Source: Hashable, Sendable {
         case windows(bottle: UUID, program: Program)
         case macApp(URL)
@@ -83,7 +83,7 @@ public struct LibraryData: Codable, Equatable, Sendable {
     }
 
     /// Items the user has arranged come first, in their order; new ones follow by name.
-    public func sorted(_ items: [LibraryItem]) -> [LibraryItem] {
+    public func sorted(_ items: [LibraryEntry]) -> [LibraryEntry] {
         var position: [String: Int] = [:]
         for (index, id) in order.enumerated() where position[id] == nil { position[id] = index }
         return items.sorted { a, b in
@@ -168,18 +168,18 @@ public struct LibraryScanner: Sendable {
         return FileManager.default.fileExists(atPath: file.path) ? file : nil
     }
 
-    public func items(bottles: [Bottle], library: LibraryData) -> [LibraryItem] {
-        var items: [LibraryItem] = []
+    public func items(bottles: [Bottle], library: LibraryData) -> [LibraryEntry] {
+        var items: [LibraryEntry] = []
 
         for bottle in bottles {
             let prefix = paths.prefix(for: bottle)
             for program in ProgramScanner(prefix: prefix).scan(pinned: bottle.pinned, hidden: bottle.hidden) {
-                items.append(LibraryItem(id: "win:\(bottle.id.uuidString):\(program.id)", name: program.name,
+                items.append(LibraryEntry(id: "win:\(bottle.id.uuidString):\(program.id)", name: program.name,
                                          source: .windows(bottle: bottle.id, program: program)))
             }
             if let root = WindowsPath.resolve(#"C:\Program Files (x86)\Steam"#, prefix: prefix) {
                 for game in Steam.games(root: root, resolve: { WindowsPath.resolve($0, prefix: prefix) }) {
-                    var item = LibraryItem(id: "steam:\(bottle.id.uuidString):\(game.appID)", name: game.name,
+                    var item = LibraryEntry(id: "steam:\(bottle.id.uuidString):\(game.appID)", name: game.name,
                                            source: .steam(appID: game.appID, bottle: bottle.id))
                     item.cover = Steam.cachedCover(appID: game.appID, root: root) ?? downloadedCover(game.appID)
                     items.append(item)
@@ -190,12 +190,12 @@ public struct LibraryScanner: Sendable {
         for path in library.macApps {
             let url = URL(fileURLWithPath: path, isDirectory: true)
             guard let app = MacApps.describe(url) else { continue }
-            items.append(LibraryItem(id: LibraryData.id(forMacApp: url), name: app.name, source: .macApp(app.url)))
+            items.append(LibraryEntry(id: LibraryData.id(forMacApp: url), name: app.name, source: .macApp(app.url)))
         }
 
         if let macSteam {
             for game in Steam.games(root: macSteam, resolve: { URL(fileURLWithPath: $0) }) {
-                var item = LibraryItem(id: "macsteam:\(game.appID)", name: game.name,
+                var item = LibraryEntry(id: "macsteam:\(game.appID)", name: game.name,
                                        source: .steam(appID: game.appID, bottle: nil))
                 item.cover = Steam.cachedCover(appID: game.appID, root: macSteam) ?? downloadedCover(game.appID)
                 items.append(item)

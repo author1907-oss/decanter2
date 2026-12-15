@@ -14,7 +14,7 @@ public enum LauncherTab: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// `items` must already be in the user's own order.
-    public func filter(_ items: [LibraryItem]) -> [LibraryItem] {
+    public func filter(_ items: [LibraryEntry]) -> [LibraryEntry] {
         let visible = items.filter { !$0.isHidden }
         switch self {
         case .recent:

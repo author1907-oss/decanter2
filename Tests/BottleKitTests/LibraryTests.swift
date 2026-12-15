@@ -63,8 +63,8 @@ final class LibraryTests: XCTestCase {
 
     func testArrangingTheLibrary() throws {
         var library = LibraryData()
-        func items(_ names: [String]) -> [LibraryItem] {
-            names.map { LibraryItem(id: $0, name: $0, source: .macApp(URL(fileURLWithPath: "/\($0).app"))) }
+        func items(_ names: [String]) -> [LibraryEntry] {
+            names.map { LibraryEntry(id: $0, name: $0, source: .macApp(URL(fileURLWithPath: "/\($0).app"))) }
         }
         let everything = items(["d", "b", "a", "c"])
         func shown() -> [String] { library.sorted(everything).map(\.id) }
@@ -124,8 +124,8 @@ final class LibraryTests: XCTestCase {
     }
 
     func testTabsFilterTheLibrary() {
-        func item(_ id: String, mac: Bool, favorite: Bool = false, hidden: Bool = false, played: TimeInterval? = nil) -> LibraryItem {
-            var item = LibraryItem(id: id, name: id, source: mac ? .macApp(URL(fileURLWithPath: "/a.app")) : .steam(appID: "1", bottle: UUID()))
+        func item(_ id: String, mac: Bool, favorite: Bool = false, hidden: Bool = false, played: TimeInterval? = nil) -> LibraryEntry {
+            var item = LibraryEntry(id: id, name: id, source: mac ? .macApp(URL(fileURLWithPath: "/a.app")) : .steam(appID: "1", bottle: UUID()))
             item.isFavorite = favorite
             item.isHidden = hidden
             item.lastPlayed = played.map { Date(timeIntervalSince1970: $0) }

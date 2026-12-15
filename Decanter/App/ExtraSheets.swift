@@ -109,7 +109,7 @@ struct BottleDetailsSheet: View {
 struct RenameItemSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    let item: LibraryItem
+    let item: LibraryEntry
     @State private var name = ""
 
     var body: some View {
